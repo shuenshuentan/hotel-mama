@@ -23,9 +23,9 @@ database if one is connected. The key in `config.js` is meant to be public: the 
 1. Create a new project at supabase.com.
 2. **SQL editor:** paste and run `supabase/schema.sql`.
 3. **Edge Functions:** create a function called `ring`, paste `supabase/functions/ring/index.ts`, and turn off **Verify JWT**.
-4. **SQL editor:** paste `supabase/cron.sql`, change `YOUR-PROJECT`, and run it.
+4. **SQL editor:** paste `supabase/cron.sql`, check the project address in it, and run it.
 5. **Authentication:** turn off new sign-ups, then add one user with an email and a strong password.
-6. Put the project URL and anon key in `config.js`.
+6. Put the project URL and publishable key in `config.js`.
 7. On the iPhone, open the site in Safari, **Share → Add to Home Screen**, open it from there, then **Tú → Ajustes**.
 
 ## Changing it
