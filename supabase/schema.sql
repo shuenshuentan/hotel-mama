@@ -25,3 +25,10 @@ drop policy if exists "own hotel" on public.hotel;
 create policy "own hotel" on public.hotel for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 drop policy if exists "own phones" on public.hotel_push;
 create policy "own phones" on public.hotel_push for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Newer Supabase projects don't always open new tables to the app by themselves, so say it plainly.
+-- The rules above still decide who sees what.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on public.hotel, public.hotel_push to authenticated;
+grant select, insert, update, delete on public.hotel, public.hotel_push, public.app_secrets to service_role;
+revoke all on public.hotel, public.hotel_push from anon;
