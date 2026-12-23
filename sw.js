@@ -1,5 +1,5 @@
 // Offline shell. Bump VERSION whenever files change.
-const VERSION = 'hotel-v6';
+const VERSION = 'hotel-v7';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'sync.js', 'rings.js', 'config.js', 'manifest.webmanifest', 'fonts/rethink-sans.woff2', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('hotel-') && x !== VERSION).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
