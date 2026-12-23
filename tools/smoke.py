@@ -81,6 +81,18 @@ with sync_playwright() as p:
     for _ in range(5): n.click('[data-a=knock]')
     n.fill('#pn1', 'Hola <b>tú</b>'); n.click('.over [data-a=close]'); n.click('nav [data-v=today]'); shot(n, '18-note')
     ok('Hola <b>tú</b>' in T(n, '#her .n'), 'the finished sign shows the note')
+    # special deliveries: only with a name, about once a week, never ringing, gone if missed
+    v = phone(); v.click('[data-a=endtut]'); v.click('nav [data-v=you]'); v.click('[data-a=settings]')
+    for _ in range(5): v.click('[data-a=knock]')
+    v.click('[data-a=lovenow]'); ok(not any(i.get('love') for i in S(v)['items']), 'no name, no delivery')
+    v.fill('#lf', 'Pat'); shot(v, '19-notes-page'); v.click('[data-a=lovenow]'); shot(v, '20-delivery')
+    ok('Give Pat some love' in T(v, '#sign'), 'a delivery can be tried at once')
+    seen = []; ringing = 0
+    for d in range(6, 41):
+        v.clock.set_fixed_time(D.datetime(2027, 1, 5, 8, 0) + D.timedelta(days=d - 5)); v.reload(); v.wait_for_selector('#sign')
+        l = [i for i in S(v)['items'] if i.get('love')]
+        if l: seen.append(d); ringing += any(i['ringAt'] is not None or i['ring'] for i in l)
+    print('     days with a delivery:', seen); ok(4 <= len(seen) <= 10 and seen[0] == 7 and not ringing and all(b - a >= 4 for a, b in zip(seen, seen[1:])), 'deliveries come about once a week and never ring')
     # small phone, and nothing wider than the screen
     q = phone(size=(320, 568)); shot(q, '16-small'); q.click('[data-a=next]'); shot(q, '17-small-two'); q.click('[data-a=endtut]')
     for t in ('today', 'kid', 'work', 'house', 'you'):

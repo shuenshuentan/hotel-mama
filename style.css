@@ -99,3 +99,5 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-a
 @media (max-height:590px){.sign .hole{display:none}.sign .t{margin-top:16px}.stack{min-height:230px}}
 @media (max-width:350px){nav{grid-template-columns:1fr 60px;gap:6px;padding-inline:6px}nav .bell{width:60px;height:60px;font-size:16px}nav div button{font-size:12.5px}}
 @media (max-height:590px){.say{display:none}}
+
+.heart{display:block;width:62%;margin:21% auto 0}
