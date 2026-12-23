@@ -73,14 +73,14 @@ with sync_playwright() as p:
     ok(db['row'] and any(r['body'] == 'Pick up the cake' for r in db['row']['rings']), 'reminders reach the server'); ok(db['row']['data']['sheet'] is None, 'no half-open pages are stored')
     z = phone(True); z.click('[data-a=next]'); z.click('[data-a=endtut]'); z.click('nav [data-v=you]'); z.click('[data-a=settings]'); z.fill('#em', 'a@example.com'); z.fill('#pw', 'right'); z.click('[data-a=signin]'); z.wait_for_timeout(400)
     ok(any(i['title'] == 'Pick up the cake' for i in S(z)['items']) and S(z)['names']['me'] == 'Ana', 'her phone gets what was prepared'); shot(z, '15-signed-in')
-    # the night porter
+    # little notes
     n = phone(); n.click('[data-a=endtut]')
     for _ in range(9):
         if n.locator('[data-a=done]').count(): n.click('[data-a=done]'); n.clock.run_for(400)
     n.click('nav [data-v=you]'); n.click('[data-a=settings]')
     for _ in range(5): n.click('[data-a=knock]')
-    n.fill('#pn1', 'Hola <b>tú</b>'); n.click('.over [data-a=close]'); n.click('nav [data-v=today]'); shot(n, '18-porter'); n.click('[data-a=porter]'); n.clock.run_for(6000); shot(n, '19-porter-note')
-    ok('Hola <b>tú</b>' in T(n, '#her .n'), 'the porter says what was written')
+    n.fill('#pn1', 'Hola <b>tú</b>'); n.click('.over [data-a=close]'); n.click('nav [data-v=today]'); shot(n, '18-note')
+    ok('Hola <b>tú</b>' in T(n, '#her .n'), 'the finished sign shows the note')
     # small phone, and nothing wider than the screen
     q = phone(size=(320, 568)); shot(q, '16-small'); q.click('[data-a=next]'); shot(q, '17-small-two'); q.click('[data-a=endtut]')
     for t in ('today', 'kid', 'work', 'house', 'you'):
