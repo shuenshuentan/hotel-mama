@@ -93,6 +93,24 @@ with sync_playwright() as p:
         l = [i for i in S(v)['items'] if i.get('love')]
         if l: seen.append(d); ringing += any(i['ringAt'] is not None or i['ring'] for i in l)
     print('     days with a delivery:', seen); ok(4 <= len(seen) <= 10 and seen[0] == 7 and not ringing and all(b - a >= 4 for a, b in zip(seen, seen[1:])), 'deliveries come about once a week and never ring')
+    # hold Ring and talk, with a stand-in for the phone's speech recognition
+    def talker(mode):
+        c = b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, service_workers='block', timezone_id='Asia/Hong_Kong', locale='es-ES')
+        g = c.new_page(); g.set_default_timeout(4000); g.on('pageerror', lambda e: errs.append(str(e)))
+        g.add_init_script("window.MODE='" + mode + "';" + '''window.STARTS=0;window.SpeechRecognition=window.webkitSpeechRecognition=class{start(){STARTS++;const n=STARTS;window.R=this;if(MODE==='crash')return;setTimeout(()=>{
+          if(MODE==='no'||(MODE==='tap'&&n===1)){this.onerror({error:'not-allowed'});this.onend();return}
+          this.onstart();setTimeout(()=>this.onresult&&this.onresult({results:[[{transcript:'comprar leche'}],[{transcript:'y llamar al banco mañana a las 4'}]]}),100)},30)}
+          stop(){setTimeout(()=>this.onend(),50)}abort(){}};''')
+        g.goto(URL); g.wait_for_selector('#sign'); g.click('[data-a=endtut]'); return g
+    def press(g, ms):
+        x = g.locator('.bell').bounding_box(); g.mouse.move(x['x'] + 30, x['y'] + 30); g.mouse.down(); g.wait_for_timeout(ms)
+    h = talker('ok'); press(h, 700); h.screenshot(path=str(out / '21-listening.png')); ok('leche' in T(h, '#live') and h.evaluate('R.lang') == 'es-ES', 'words appear while holding')
+    h.mouse.up(); h.wait_for_selector('#t0'); h.wait_for_timeout(300); ok(h.locator('.p').count() == 2 and not h.locator('#hear').count(), 'letting go sorts it'); h.screenshot(path=str(out / '22-heard.png')); h.click('[data-a=put]')
+    h.wait_for_timeout(800); h.click('.bell'); h.screenshot(path=str(out / '23-ring-page.png')); ok(h.locator('#msg').count() == 1, 'a quick tap still opens typing')
+    h.click('[data-a=lang][data-v=en]'); h.fill('#msg', 'call the bank at 7pm,'); h.click('[data-a=talk]'); h.wait_for_timeout(300); ok(h.evaluate('R.lang') == 'en-US' and 'bank' in T(h, '#live'), 'talking adds to what was typed'); h.screenshot(path=str(out / '24-hands-free.png')); h.click('[data-a=hearok]'); h.wait_for_selector('#t0')
+    h = talker('tap'); press(h, 600); ok('then talk' in T(h, '#hear'), 'a refused hold says what to do'); h.mouse.up(); h.wait_for_timeout(300); ok('leche' in T(h, '#live'), 'and listens after letting go'); h.click('[data-a=hearok]'); h.wait_for_selector('#t0')
+    h = talker('no'); press(h, 500); h.mouse.up(); h.wait_for_selector('#msg'); ok('keyboard' in T(h, '.toast'), 'a phone that refuses ends at typing')
+    h = talker('crash'); press(h, 500); h.reload(); h.wait_for_selector('#sign'); press(h, 600); h.mouse.up(); ok(not h.locator('#hear').count() and h.locator('#msg').count() == 1, 'if listening ever closes the app, it isn’t tried again')
     # small phone, and nothing wider than the screen
     q = phone(size=(320, 568)); shot(q, '16-small'); q.click('[data-a=next]'); shot(q, '17-small-two'); q.click('[data-a=endtut]')
     for t in ('today', 'kid', 'work', 'house', 'you'):

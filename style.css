@@ -101,3 +101,6 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-a
 @media (max-height:590px){.say{display:none}}
 
 .heart{display:block;width:62%;margin:21% auto 0}
+.langs{display:flex;gap:6px;flex:none}
+.langs button{min-height:44px;padding:0 14px;border-radius:22px;font-weight:600}
+.langs [aria-pressed=true]{background:#161616;color:#fff}
