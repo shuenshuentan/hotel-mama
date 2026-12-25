@@ -11,6 +11,7 @@ const CARE=[
 {cid:'ten',l:'Ten minutes alone',on:true,title:'Ten minutes, just you',time:1245,note:'Lock the bathroom door if you have to.',c:3},
 {cid:'move',l:'A stretch or a walk',title:'Move a little',time:690,note:'Round the block counts. So does dancing in the kitchen.',c:0},
 {cid:'friend',l:'Talk to a friend',title:'Message a friend',time:1215,note:'A grown-up one. About anything but school.',c:2},
+{cid:'charge',l:'Charge your phone',on:true,title:'Plug your phone in',time:1290,note:'It’s had a long day too.',c:1},
 {cid:'bed',l:'Bed on time',title:'Go to bed',time:1350,note:'The washing will still be there tomorrow. Sadly.',c:3}];
 const careItem=(x,i=0)=>({id:'c'+x.cid,cid:x.cid,title:x.title,time:x.time,note:x.note,c:x.c,care:true,rep:'daily'});
 const NICE=['Sit down with a hot drink while it’s still hot','One song, loud, just for you','Stand outside for five minutes','Read four pages of anything','Put hand cream on. The good one','Look at old photos','Lie on the floor and do nothing','Shower with nobody talking to you'];
@@ -254,7 +255,9 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.bell'))e.preve
 document.addEventListener('pointerup',drop);document.addEventListener('pointercancel',drop);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){A.close();draw()}});
 /* Opening the hotel */
-function adopt(d){const f=fresh();S={...f,...d,names:{...f.names,...d.names},sheet:d.sheet?.k==='bell'?d.sheet:null,toast:null};prev=null;catchUp()}
+function adopt(d){const f=fresh();S={...f,...d,names:{...f.names,...d.names},sheet:d.sheet?.k==='bell'?d.sheet:null,toast:null};prev=null;
+ /* A self-care reminder that is new since her copy was saved joins in by itself */
+ CARE.forEach(x=>{if(x.on&&d.care&&!(x.cid in d.care)&&!S.items.some(i=>i.cid===x.cid)){S.care={...d.care,...S.care,[x.cid]:true};const t=x.time>S.now;S.items.push({done:false,ring:false,rings:0,...careItem(x),day:t?0:1,ringAt:t?x.time:null})}});catchUp()}
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d?.v===1)adopt(d)}catch{}
 sync=createSync({get:()=>S,adopt,draw,say,esc,btn,dt});
 draw(true);sync.start();

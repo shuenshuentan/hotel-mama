@@ -111,6 +111,12 @@ with sync_playwright() as p:
     h = talker('tap'); press(h, 600); ok('then talk' in T(h, '#hear'), 'a refused hold says what to do'); h.mouse.up(); h.wait_for_timeout(300); ok('leche' in T(h, '#live'), 'and listens after letting go'); h.click('[data-a=hearok]'); h.wait_for_selector('#t0')
     h = talker('no'); press(h, 500); h.mouse.up(); h.wait_for_selector('#msg'); ok('keyboard' in T(h, '.toast'), 'a phone that refuses ends at typing')
     h = talker('crash'); press(h, 500); h.reload(); h.wait_for_selector('#sign'); press(h, 600); h.mouse.up(); ok(not h.locator('#hear').count() and h.locator('#msg').count() == 1, 'if listening ever closes the app, it isn’t tried again')
+    # a self-care reminder added in an update reaches a hotel that was already in use, once, and stays off if turned off
+    k = phone(); k.click('[data-a=endtut]')
+    k.evaluate("()=>{const K='hotel-mama-v1',s=JSON.parse(localStorage.getItem(K));s.items=s.items.filter(i=>i.cid!=='charge');delete s.care.charge;s.shop=[{id:1,t:'Kept',d:false}];window.__s=JSON.stringify(s);Storage.prototype.setItem=()=>{};localStorage[K]=window.__s}")
+    k.reload(); k.wait_for_selector('#sign'); k.reload(); k.wait_for_selector('#sign'); c = [i for i in S(k)['items'] if i.get('cid') == 'charge']
+    ok(len(c) == 1 and c[0]['ringAt'] == 1290 and S(k)['care']['charge'] and S(k)['shop'][0]['t'] == 'Kept', 'the phone-charging reminder joins an older hotel once')
+    k.click('nav [data-v=you]'); shot(k, '25-tu'); k.click('[data-a=care][data-v=charge]'); k.reload(); k.wait_for_selector('#sign,nav'); ok(not any(i.get('cid') == 'charge' for i in S(k)['items']), 'and stays off once turned off')
     # small phone, and nothing wider than the screen
     q = phone(size=(320, 568)); shot(q, '16-small'); q.click('[data-a=next]'); shot(q, '17-small-two'); q.click('[data-a=endtut]')
     for t in ('today', 'kid', 'work', 'house', 'you'):
